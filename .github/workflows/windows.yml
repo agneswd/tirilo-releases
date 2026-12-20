@@ -18,7 +18,7 @@ jobs:
     env:
       VERSION: ${{ inputs.version }}
       TIRILO_UPDATE_REPO: ${{ github.repository }}
-      TIRILO_UPDATE_KEY: ${{ vars.GUILDR_UPDATE_KEY }}
+      TIRILO_UPDATE_KEY: ${{ vars.TIRILO_UPDATE_KEY }}
     steps:
       - name: Fetch the approved source
         env:
@@ -64,7 +64,9 @@ jobs:
               cmp "$file" "$(find installed/current -iname "${file##*/}" -print -quit)"
             done
             mkdir release
-            cp out/*Setup.exe out/*Portable.zip out/*full.nupkg out/releases.win.json release/
+            cp out/guildr-win-Setup.exe release/tirilo-win-Setup.exe
+            cp out/guildr-win-Portable.zip release/tirilo-win-Portable.zip
+            cp out/*full.nupkg out/releases.win.json release/
             tar -cf packages.tar -C release .
           } >> build.log 2>&1
       - name: Encrypt diagnostics and packages for the maintainer
