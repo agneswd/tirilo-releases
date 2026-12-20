@@ -17,8 +17,8 @@ jobs:
         shell: bash
     env:
       VERSION: ${{ inputs.version }}
-      GUILDR_UPDATE_REPO: ${{ github.repository }}
-      GUILDR_UPDATE_KEY: ${{ vars.GUILDR_UPDATE_KEY }}
+      TIRILO_UPDATE_REPO: ${{ github.repository }}
+      TIRILO_UPDATE_KEY: ${{ vars.GUILDR_UPDATE_KEY }}
     steps:
       - name: Fetch the approved source
         env:
@@ -27,7 +27,7 @@ jobs:
         run: |
           set -euo pipefail
           [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && $REVISION =~ ^[a-f0-9]{40}$ ]]
-          test -n "$GUILDR_UPDATE_KEY"
+          test -n "$TIRILO_UPDATE_KEY"
           umask 077
           key=$(mktemp)
           trap 'rm -f "$key"' EXIT
@@ -45,8 +45,8 @@ jobs:
           {
             rustup update stable --no-self-update
             cd source
-            cargo +stable build --locked --release --manifest-path app/Cargo.toml --bin guildr-app
-            cargo +stable build --locked --release --bin guildr-box --bin guildr-fwd --bin guildr-mcp-bridge
+            cargo +stable build --locked --release --manifest-path app/Cargo.toml --bin tirilo-app
+            cargo +stable build --locked --release --bin tirilo-box --bin tirilo-fwd --bin tirilo-mcp-bridge
           } >> build.log 2>&1
       - name: Package and test on Windows
         run: |
@@ -54,10 +54,10 @@ jobs:
           {
             dotnet tool install --tool-path tools vpk --version 1.3.39-g8d2844f
             mkdir pub
-            cp source/app/target/release/guildr-app.exe source/target/release/{guildr-box,guildr-fwd,guildr-mcp-bridge}.exe pub/
-            tools/vpk.exe pack --packId guildr --packVersion "$VERSION" --packTitle Tirilo --icon source/app/assets/logo/tirilo.ico --packDir pub --mainExe guildr-app.exe --channel win -o out
+            cp source/app/target/release/tirilo-app.exe source/target/release/{tirilo-box,tirilo-fwd,tirilo-mcp-bridge}.exe pub/
+            tools/vpk.exe pack --packId guildr --packVersion "$VERSION" --packTitle Tirilo --icon source/app/assets/logo/tirilo.ico --packDir pub --mainExe tirilo-app.exe --channel win -o out
             7z x -oportable out/*Portable.zip
-            export GUILDR_REPORT=2
+            export TIRILO_REPORT=2
             /usr/bin/timeout 120 out/*Setup.exe --silent --installto "$(cygpath -w "$PWD/installed")" -- --demo
             for file in pub/*.exe; do
               cmp "$file" "$(find portable -iname "${file##*/}" -print -quit)"
